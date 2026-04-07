@@ -9,18 +9,26 @@ use Illuminate\Support\Facades\Storage;
 
 class CourseController extends Controller
 {
-   public function index()
-{
-    $courses = Course::with(['lessons', 'enrollments', 'students'])  // thêm students
-        ->withCount(['lessons', 'enrollments'])
-        ->when(request('search'), fn($q) => $q->where('name', 'like', '%' . request('search') . '%'))
-        ->when(request('status'), fn($q) => $q->where('status', request('status')))
-        ->when(request('price_min'), fn($q) => $q->priceBetween(request('price_min'), request('price_max') ?? 99999999))
-        ->orderBy(request('sort', 'created_at'), request('order', 'desc'))
-        ->paginate(10);
+    public function index()
+    {
+        $courses = Course::with(['lessons', 'enrollments', 'students'])
+            ->withCount(['lessons', 'enrollments'])
+            ->when(request('search'), fn($q) => $q->where('name', 'like', '%' . request('search') . '%'))
+            ->when(request('status'), fn($q) => $q->where('status', request('status')))
+            ->when(request('price_min'), function ($q) {
+                if (request('price_max')) {
+                    return $q->priceBetween(request('price_min'), request('price_max'));
+                }
+                return $q->where('price', '>=', request('price_min'));
+            })
+            ->when(request('price_max') && !request('price_min'), function ($q) {
+                return $q->where('price', '<=', request('price_max'));
+            })
+            ->orderBy(request('sort', 'created_at'), request('order', 'desc'))
+            ->paginate(10);
 
-    return view('courses.index', compact('courses'));
-}
+        return view('courses.index', compact('courses'));
+    }
 
     public function create()
     {
@@ -52,7 +60,10 @@ class CourseController extends Controller
         $data['slug'] = Str::slug($request->name);
 
         if ($request->hasFile('image')) {
-            if ($course->image) Storage::disk('public')->delete($course->image);
+            // Xóa ảnh cũ nếu tồn tại
+            if ($course->image && Storage::disk('public')->exists($course->image)) {
+                Storage::disk('public')->delete($course->image);
+            }
             $data['image'] = $request->file('image')->store('courses', 'public');
         }
 
@@ -63,6 +74,10 @@ class CourseController extends Controller
 
     public function destroy(Course $course)
     {
+        // Xóa ảnh khi xóa khóa học
+        if ($course->image && Storage::disk('public')->exists($course->image)) {
+            Storage::disk('public')->delete($course->image);
+        }
         $course->delete();
         return redirect()->route('courses.index')->with('success', 'Xóa khóa học thành công!');
     }

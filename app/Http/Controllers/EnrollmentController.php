@@ -31,6 +31,15 @@ class EnrollmentController extends Controller
 
         $student = Student::firstOrCreate(['email' => $data['email']], ['name' => $data['name']]);
 
+        // Kiểm tra xem sinh viên đã đăng ký khóa học này chưa
+        $isEnrolled = Enrollment::where('course_id', $data['course_id'])
+                                 ->where('student_id', $student->id)
+                                 ->exists();
+
+        if ($isEnrolled) {
+            return back()->withInput()->withErrors(['email' => 'Sinh viên này đã đăng ký khóa học này rồi!']);
+        }
+
         Enrollment::create([
             'course_id'  => $data['course_id'],
             'student_id' => $student->id,
