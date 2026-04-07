@@ -14,46 +14,141 @@ Laravel is a web application framework with expressive, elegant syntax. We belie
 - [Simple, fast routing engine](https://laravel.com/docs/routing).
 - [Powerful dependency injection container](https://laravel.com/docs/container).
 - Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+# Course Management (CourseHub)
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+Ứng dụng mẫu quản lý khóa học bằng Laravel, hỗ trợ các chức năng chính:
 
-## Learning Laravel
+- Quản lý `Khóa học` (CRUD)
+- Quản lý `Bài học` theo từng khóa (CRUD)
+- Quản lý `Đăng ký` / Học viên (đăng ký khóa học)
+- Dashboard thống kê (tổng khóa học, học viên, doanh thu, top khóa)
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework. You can also check out [Laravel Learn](https://laravel.com/learn), where you will be guided through building a modern Laravel application.
+Ứng dụng dùng để minh họa cách tổ chức dự án Laravel cho hệ thống e-learning nhỏ.
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+---
 
-## Laravel Sponsors
+**Kết quả chính**
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+- Giao diện dashboard với các ô khóa học (click vào ô để xem chi tiết khóa và bài học).
+- Trang quản lý bài học cho phép tạo bài học bằng cách chọn khóa (global) hoặc tạo trực tiếp từ trang khóa.
+- Route và view đã được chuẩn hóa: bài học sử dụng namespace `courses.lessons.*`.
 
-### Premium Partners
+---
 
-- **[Vehikl](https://vehikl.com)**
-- **[Tighten Co.](https://tighten.co)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Redberry](https://redberry.international/laravel-development)**
-- **[Active Logic](https://activelogic.com)**
+**Công nghệ**
 
-## Contributing
+- PHP 8.x, Laravel 12+
+- MySQL (qua XAMPP)
+- Blade templates, Bootstrap 5 cho UI
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+---
 
-## Code of Conduct
+**Cấu trúc chính (tập trung)**
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+- `routes/web.php` — định nghĩa route (courses, lessons, enrollments, dashboard)
+- `app/Http/Controllers/CourseController.php` — CRUD khóa học ([xem](app/Http/Controllers/CourseController.php))
+- `app/Http/Controllers/LessonController.php` — CRUD bài học, thêm `createGlobal`/`storeGlobal` và `indexGlobal` để hỗ trợ chọn khóa từ trang tổng ([xem](app/Http/Controllers/LessonController.php))
+- `resources/views/courses/` — view danh sách và chi tiết khóa (`show.blade.php`)
+- `resources/views/lessons/` — view quản lý bài học (index, create, edit, form, index_global)
+- `database/migrations/` — migrations cho `courses`, `lessons`, `students`, `enrollments`
+- `database/seeders/` — seeder mẫu `CourseSeeder` để dễ test
 
-## Security Vulnerabilities
+---
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+**Yêu cầu**
 
-## License
+- PHP >= 8.0
+- Composer
+- MySQL (XAMPP)
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+---
+
+**Cài đặt & Chạy (Local, XAMPP)**
+
+1. Cài依 dependencies:
+
+```bash
+composer install
+```
+
+2. Tạo file `.env` và cấu hình DB (hoặc copy mẫu):
+
+```bash
+cp .env.example .env
+php artisan key:generate
+# chỉnh DB trong .env: DB_DATABASE=course_management, DB_HOST=127.0.0.1, DB_PORT=3306 (hoặc 3307 nếu XAMPP của bạn dùng)
+```
+
+3. Tạo database trong phpMyAdmin: `course_management` (hoặc tên bạn cấu hình trong `.env`).
+
+4. Chạy migrations và seed dữ liệu mẫu:
+
+```bash
+php artisan migrate
+php artisan db:seed
+```
+
+5. Khởi động server dev:
+
+```bash
+php artisan serve --host=127.0.0.1 --port=8000
+# Mở http://127.0.0.1:8000
+```
+
+---
+
+**Thêm dữ liệu test bằng SQL**
+
+Nếu muốn chèn nhanh dữ liệu bằng SQL, dùng file SQL hoặc dán các lệnh INSERT (ví dụ trong `README` cũ). Hoặc chạy seeder `CourseSeeder` (đã bao gồm trong `DatabaseSeeder`).
+
+---
+
+**Các route quan trọng**
+
+- `GET /dashboard` — Dashboard tổng quan
+- `resource('courses')` — các route CRUD cho khóa học
+- `GET /courses/{course}/lessons` — danh sách bài học cho khóa
+- `GET /lessons` — trang tổng quản lý bài học (chọn khóa và xem)
+- `GET /lessons/create` — tạo bài học (global, chọn khóa)
+
+Xem chi tiết ở [routes/web.php](routes/web.php).
+
+---
+
+**Kiểm tra nhanh (smoke tests)**
+
+- Mở `http://127.0.0.1:8000/dashboard` — xem tổng khóa học, top khóa, khóa mới.
+- Vào `Khóa Học` → Click vào một ô khóa để vào trang chi tiết (`resources/views/courses/show.blade.php`).
+- Vào `Bài Học` (menu) để chọn khóa và quản lý bài học toàn cục.
+
+---
+
+**Gợi ý debug**
+
+- Nếu thấy lỗi kết nối DB: kiểm tra `.env` và chắc chắn MySQL (XAMPP) đang chạy.
+- Nếu route không tìm thấy: chạy `php artisan route:clear` và `php artisan view:clear`.
+- Nếu view lỗi parse: chạy `php artisan view:clear`.
+
+---
+
+**Góp ý & Phát triển tiếp**
+
+- Tinh chỉnh UI (hover effect, modal xem bài học) — file view nằm ở `resources/views/`.
+- Thêm API endpoints cho frontend SPA hoặc tích hợp Vue/React.
+- Viết unit/feature tests cho controllers (thư mục `tests/`).
+
+---
+
+**License**
+
+Project này sử dụng giấy phép MIT. Xem file `LICENSE` để biết chi tiết.
+
+---
+
+Nếu bạn muốn, tôi có thể:
+
+- tạo file README tiếng Anh song song,
+- commit + push README này lên branch `fix/lessons-ui` và mở PR,
+- hoặc mở rộng phần hướng dẫn deploy (nginx, supervisor, queue).
+
+Chọn một bước tiếp theo nhé.
