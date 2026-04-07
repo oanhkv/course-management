@@ -35,5 +35,31 @@ class LessonController extends Controller
                          ->with('success', 'Thêm bài học thành công!');
     }
 
-    // Bạn có thể thêm edit, update, destroy tương tự nếu cần
+    public function edit(Course $course, Lesson $lesson)
+    {
+        return view('lessons.edit', compact('course', 'lesson'));
+    }
+
+    public function update(Request $request, Course $course, Lesson $lesson)
+    {
+        $data = $request->validate([
+            'title'     => 'required|string|max:255',
+            'content'   => 'required',
+            'video_url' => 'nullable|url',
+            'order'     => 'required|integer|min:0',
+        ]);
+
+        $lesson->update($data);
+
+        return redirect()->route('courses.lessons', $course)
+                         ->with('success', 'Cập nhật bài học thành công!');
+    }
+
+    public function destroy(Course $course, Lesson $lesson)
+    {
+        $lesson->delete();
+
+        return redirect()->route('courses.lessons', $course)
+                         ->with('success', 'Xóa bài học thành công!');
+    }
 }
