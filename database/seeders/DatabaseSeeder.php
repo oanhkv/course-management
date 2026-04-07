@@ -21,5 +21,8 @@ class DatabaseSeeder extends Seeder
             'name' => 'Test User',
             'email' => 'test@example.com',
         ]);
+
+        // Seed a sample course and lessons for development
+        $this->call(\Database\Seeders\CourseSeeder::class);
     }
 }

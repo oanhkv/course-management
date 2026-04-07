@@ -7,7 +7,7 @@
         <h4>Bài học của khóa: <strong>{{ $course->name }}</strong></h4>
         <small class="text-muted">Tổng số bài học: {{ $lessons->total() }}</small>
     </div>
-    <a href="{{ route('lessons.create', $course) }}" class="btn btn-primary">
+    <a href="{{ route('courses.lessons.create', $course) }}" class="btn btn-primary">
         <i class="fas fa-plus me-2"></i>Thêm bài học mới
     </a>
 </div>
@@ -46,10 +46,10 @@
                         @endif
                     </td>
                     <td>
-                        <a href="{{ route('lessons.edit', [$course, $lesson]) }}" class="btn btn-sm btn-outline-primary me-1">
+                        <a href="{{ route('courses.lessons.edit', [$course, $lesson]) }}" class="btn btn-sm btn-outline-primary me-1">
                             <i class="fas fa-edit"></i>
                         </a>
-                        <form action="{{ route('lessons.destroy', [$course, $lesson]) }}" method="POST" class="d-inline" 
+                        <form action="{{ route('courses.lessons.destroy', [$course, $lesson]) }}" method="POST" class="d-inline" 
                               onsubmit="return confirm('Xóa bài học này?')">
                             @csrf
                             @method('DELETE')

@@ -51,7 +51,7 @@
         <ul class="nav flex-column gap-1">
             <li><a href="{{ route('dashboard') }}" class="nav-link {{ request()->routeIs('dashboard') ? 'active' : '' }}"><i class="fas fa-tachometer-alt me-2"></i> Dashboard</a></li>
             <li><a href="{{ route('courses.index') }}" class="nav-link {{ request()->routeIs('courses.*') ? 'active' : '' }}"><i class="fas fa-book me-2"></i> Khóa Học</a></li>
-            <li><a href="{{ route('courses.lessons', 1) }}" class="nav-link"><i class="fas fa-list-ul me-2"></i> Bài Học</a></li>
+            <li><a href="{{ route('lessons.index') }}" class="nav-link {{ request()->routeIs('lessons.*') ? 'active' : '' }}"><i class="fas fa-list-ul me-2"></i> Bài Học</a></li>
             <li><a href="{{ route('enrollments.index') }}" class="nav-link {{ request()->routeIs('enrollments.*') ? 'active' : '' }}"><i class="fas fa-user-graduate me-2"></i> Đăng Ký</a></li>
         </ul>
     </div>

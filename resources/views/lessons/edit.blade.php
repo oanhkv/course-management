@@ -7,7 +7,7 @@
         <h5>Sửa bài học: {{ $lesson->title }}</h5>
     </div>
     <div class="card-body">
-        <form method="POST" action="{{ route('lessons.update', [$course, $lesson]) }}">
+        <form method="POST" action="{{ route('courses.lessons.update', [$course, $lesson]) }}">
             @csrf
             @method('PUT')
             @include('lessons.form')

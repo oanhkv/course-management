@@ -54,6 +54,12 @@ class CourseController extends Controller
         return view('courses.edit', compact('course'));
     }
 
+    public function show(Course $course)
+    {
+        $lessons = $course->lessons()->orderBy('order')->get();
+        return view('courses.show', compact('course', 'lessons'));
+    }
+
     public function update(CourseRequest $request, Course $course)
     {
         $data = $request->validated();
